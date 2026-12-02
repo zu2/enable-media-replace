@@ -34,7 +34,6 @@ use EnableMediaReplace\ShortPixelLogger\ShortPixelLogger as Log;
  * | 7    | ERROR_UPLOAD_FAILED      | no uploaded file                                     |
  * | 8    | ERROR_NONCE              | nonce missing or invalid                             |
  * | 20-25| ERROR_TARGET_EXISTS ... ERROR_DIRECTORY_NOTEXIST | same values as ReplaceController's constants |
- * | 31   | ERROR_DOWNLOAD_FAILED    | remove-background result could not be downloaded     |
  *
  * Any other code (including null) shows "An unknown error has occurred.".
  */
@@ -80,10 +79,6 @@ abstract class ViewController
 	 const ERROR_DIRECTORY_SECURITY = 24;
 	 /** @var int See ReplaceController::ERROR_DIRECTORY_NOTEXIST. */
 	 const ERROR_DIRECTORY_NOTEXIST = 25;
-
-	 // Remove Background
-	 /** @var int The remove-background result could not be downloaded or is missing. */
-	 const ERROR_DOWNLOAD_FAILED = 31;
 
 		/**
 		 * Template names already included in this request. Shared by all subclasses
@@ -230,15 +225,6 @@ abstract class ViewController
 					case self::ERROR_NONCE:
 					 $message = __('The form could not be validated (nonce). Please try again.', 'enable-media-replace');
 					 $description = __('This can happen when the window is open for a long time and/or there has been a timeout. You can go back to the previous screen and try again. If this happens every time you replace a file, contact us.', 'enable-media-replace');
-					break;
-
-					// Remove Background
-					case self::ERROR_DOWNLOAD_FAILED:
-						$message = __('The replacement image could not be downloaded or does not exist.', 'enable-media-replace');
-						if (isset($errorData['message']) && is_string($errorData['message']) && '' !== $errorData['message'])
-						{
-							$description = $errorData['message']; // the API's or the download's reason
-						}
 					break;
 
 					default:

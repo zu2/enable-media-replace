@@ -6,7 +6,6 @@
  */
 namespace EnableMediaReplace;
 use EnableMediaReplace\ShortPixelLogger\ShortPixelLogger as Log;
-use EnableMediaReplace\Notices\NoticeController as Notices;
 
 /* Collection of functions helping the interface being cleaner. */
 /**
@@ -14,11 +13,7 @@ use EnableMediaReplace\Notices\NoticeController as Notices;
  *
  * Singleton, reached through \emr()->uiHelper(). Registers no hooks.
  *
- * Covers: the URLs of the EMR screens and redirects, the author restriction
- * check, whether an attachment offers "Remove background", the preview
- * boxes on the replace and remove-background screens (size lookup, scaling,
- * placeholder HTML), the current uploads subdirectory, and the persistent
- * new-feature notice.
+ * Provides the replacement screen URLs, previews and author restriction check.
  *
  * Holds per-request preview state: the views call setPreviewSizes() and
  * setSourceSizes() first, and getPreviewImage() overwrites the preview
@@ -69,58 +64,6 @@ class UIHelper
 	private static $instance;
 
 	/**
-	 * Persistent notice ID of the "remove background" feature announcement.
-	 *
-	 * @var string
-	 */
-	/** The former "New beta feature" notice; featureNotice() removes it from the store. */
-	const NOTICE_NEW_FEATURE = 'EMR001';
-
-	/** The Bulk Enhance announcement (a new id, so sites that dismissed EMR001 see it once). */
-	const NOTICE_BULK_ENHANCE = 'EMR002';
-
-	/**
-	 * A number for display: number_format_i18n() without a trailing ".00",
-	 * and a plain space for a locale's non-breaking thousands separator
-	 * (SPIO's UiHelper::formatNumber()). A non-numeric value is returned as is.
-	 *
-	 * @param mixed $number
-	 * @param int   $precision Maximum decimals. Default 2.
-	 * @return mixed The formatted string, or $number when it is not numeric.
-	 */
-	public static function formatNumber($number, $precision = 2)
-	{
-		global $wp_locale;
-		if (! is_numeric($number)) {
-			return $number;
-		}
-		$decimalpoint = (isset($wp_locale) && isset($wp_locale->number_format['decimal_point'])) ? $wp_locale->number_format['decimal_point'] : '.';
-		$formatted    = number_format_i18n((float) $number, $precision);
-		$pos          = strpos($formatted, $decimalpoint);
-		if (false !== $pos && '00' === substr($formatted, $pos + 1)) {
-			$formatted = substr($formatted, 0, $pos);
-		}
-		return str_replace('&nbsp;', ' ', $formatted);
-	}
-
-	/**
-	 * A Unix timestamp as "date @ time" in the site's formats and timezone
-	 * (SPIO's UiHelper::formatTS()): the bulk history, the log titles and
-	 * the per-item log lines.
-	 *
-	 * @param int $ts
-	 * @return string
-	 */
-	public static function formatTS($ts)
-	{
-		$ts = (int) $ts;
-		if (function_exists('wp_date')) {
-			return wp_date(get_option('date_format'), $ts) . ' @ ' . wp_date(get_option('time_format'), $ts);
-		}
-		return date_i18n(get_option('date_format'), $ts) . ' @ ' . date_i18n(get_option('time_format'), $ts);
-	}
-
-	/**
 	 * Returns the singleton, creating it on first call.
 	 *
 	 * The class is instantiated as `UiHelper`; class names are
@@ -138,7 +81,6 @@ class UIHelper
 		 return self::$instance;
 	}
 
-	// @todo Add nonce URL to this url as well, in popup / prepare-remove-background
   /**
    * Builds the form action URL of an EMR screen.
    *
@@ -149,8 +91,6 @@ class UIHelper
    *
    * @param int         $attach_id Attachment ID.
    * @param string|null $action    Route action; null means 'media_replace_upload'.
-   *                               The remove-background screen passes
-   *                               'do_background_replace'.
    * @return string Admin URL.
    */
   public function getFormUrl($attach_id, $action = null)
@@ -215,27 +155,6 @@ class UIHelper
 
   }
 
-	/**
-	 * Builds the URL of the remove-background screen for an attachment.
-	 *
-	 * Used by UploadViewController as the success redirect after a
-	 * remove-background replacement. The URL carries no nonce.
-	 *
-	 * @param int $attach_id Attachment ID.
-	 * @return string Admin URL with action 'emr_prepare_remove'.
-	 */
-	public function getBackgroundRemoveRedirect($attach_id)
-	{
-		    $url = admin_url("upload.php");
-		    $url = add_query_arg(array(
-		    'page' => 'enable-media-replace/enable-media-replace.php',
-		    'action' => 'emr_prepare_remove',
-		    'attachment_id' => $attach_id,
-		    ), $url);
-
-				return $url;
-	}
-
   /**
    * Builds the URL back to the replace screen after a failure.
    *
@@ -266,10 +185,7 @@ class UIHelper
    * Tells whether the current user is "author restricted".
    *
    * A user is restricted when they lack `edit_others_posts` (by default:
-   * Authors and Contributors). Restricted users get no "Remove background"
-   * (through EnableMediaReplacePlugin::useFeature('background') and the
-   * explicit checks in the row action and attachment fields) and no
-   * "replace and search" mode on the replace screen.
+   * Authors and Contributors). Restricted users can only replace in place.
    *
    * Independent of EMR_CAPABILITY.
    *
@@ -638,11 +554,8 @@ class UIHelper
    * Classes: 'is_image' or 'not_image', plus 'is_document' and
    * 'upload-file-action' when those flags are set. With `is_upload` strictly
    * true it contains the "New" title, the `userfile` file input and the
-   * drag-and-drop label; otherwise a "Current" title (or "Preview" with
-   * `remove_bg_ui` or `upscale_ui`) and the given image HTML. Then the icon,
-   * the text layer (only when setSourceSizes() found full dimensions above
-   * zero), the remove-background or upscale overlay when requested, and the
-   * formatted file size.
+   * drag-and-drop label; otherwise the "Current" title and the image HTML.
+   * The box also shows the dimensions and file size.
    *
    * @param array $args {
    *     @type int|float   $width        Box width; default 150, minimum 150.
@@ -655,9 +568,6 @@ class UIHelper
    *     @type bool        $is_upload    Right-side upload interface; default false.
    *     @type string|bool $mime_type    Written to data-filetype; default false (omitted).
    *     @type int|bool    $file_size    Bytes, shown through size_format(); default false (empty).
-   *     @type bool        $remove_bg_ui Adds the "Removing background…" overlay; default false.
-   *     @type bool        $upscale_ui   Adds the "Upscaling image…" overlay instead, with the same
-   *                                     "Preview" title; wins over `remove_bg_ui`; default false.
    * }
    * @return string HTML.
    *
@@ -677,10 +587,6 @@ class UIHelper
 				'is_upload' => false, // indicating right-side upload interface for image.
         'mime_type' => false,
         'file_size' => false,
-				'remove_bg_ui' => false, // In process icons et al when removing background, for preview pane.
-				'upscale_ui' => false, // Same as remove_bg_ui, but for upscaling.
-				'hint' => '', // Text shown in an empty pane ("Click Preview to see the result"); js/remove_bg.js removes it.
-
     );
 
     $args = wp_parse_args($args, $defaults);
@@ -721,15 +627,6 @@ class UIHelper
 
     $filesize = ($args['file_size']) ? $args['file_size'] : '';
 
-		$is_backgroundremove_ui = (isset($args['remove_bg_ui']) && $args['remove_bg_ui'] == true);
-		$background_remove_ui = ($is_backgroundremove_ui) ? $this->getBgremoveUI() : '';
-
-		if (isset($args['upscale_ui']) && $args['upscale_ui'] == true)
-		{
-			$is_backgroundremove_ui = true; // Preview pane, same as background removal.
-			$background_remove_ui = $this->getUpscaleUI();
-		}
-
     $output = "<div class='image_placeholder $placeholder_class' $filetype style='width:" . $w . "px; height:". $h ."px'> ";
 		if (true === $args['is_upload'])
 		{
@@ -741,7 +638,7 @@ class UIHelper
 		}
 		else
 		{
-			$title = (true === $is_backgroundremove_ui ) ? __('Preview', 'enable-media-replace') : __('Current', 'enable-media-replace');
+			$title = __('Current', 'enable-media-replace');
 			$output .= "<span class='upload-title'>" . $title . "</span>";
     	$output .= $args['image'];
 		}
@@ -751,11 +648,6 @@ class UIHelper
     {
       $output .= "<span class='textlayer'>" . $args['layer'] . "</span>";
     }
-		if ('' !== $args['hint'])
-		{
-			$output .= "<span class='emr-preview-hint'>" . esc_html($args['hint']) . "</span>";
-		}
-		$output .= $background_remove_ui;
     $output .= "<div class='image_size'>" . $this->convertFileSize($filesize). "</div>";
     $output .= "</div>";
 
@@ -763,297 +655,27 @@ class UIHelper
   }
 
 	/**
-	 * Tells whether "Remove background" is offered for an attachment.
+	 * Renders the nonced replacement link used in the Edit Media box and media modal.
 	 *
-	 * All three must hold: the attachment is an image
-	 * (wp_attachment_is_image()), \emr()->useFeature('background') is true
-	 * (the `emr/feature/background` filter, and the user is not author
-	 * restricted), and the post MIME type contains 'jpg', 'png' or 'jpeg'
-	 * (substring match, so image/jpeg and image/png qualify).
-	 *
-	 * @param \WP_Post|int $post Attachment post or ID.
-	 * @return bool
+	 * @param \WP_Post $post Attachment.
+	 * @return string Escaped HTML.
 	 */
-	public function isBackgroundRemovable($post)
+	public function getReplaceButton($post)
 	{
-		  if (false === wp_attachment_is_image($post))
-				return false;
-
-			if (false === emr()->useFeature('background'))
-				return false;
-
-			$extensions = array('jpg', 'png','jpeg');
-
-			$mime = get_post_mime_type($post);
-			foreach($extensions as $extension)
-			{
-				  if (strpos($mime, $extension) !== false )
-						return true;
-			}
-
-			return false;
-
-	}
-
-	// Max source width per upscale factor, synced with ShortPixel Image Optimizer.
-	/**
-	 * Returns the upscale factors the API offers and the widest source each one accepts.
-	 *
-	 * Keys are the factors (2, 3, 4), values the maximum source width in
-	 * pixels for that factor; the same table as ShortPixel Image Optimizer.
-	 * The upscale screen disables a factor when the image is at least that
-	 * wide, and isUpscalable() uses the largest value as the overall limit.
-	 *
-	 * @return array<int,int> factor => maximum source width.
-	 */
-	public function getUpscaleFactors()
-	{
-		return array(
-			2 => 1200,
-			3 => 1200,
-			4 => 1024,
-		);
-	}
-
-	/**
-	 * Tells whether "Upscale image" is offered for an attachment.
-	 *
-	 * All of these must hold: the attachment is an image
-	 * (wp_attachment_is_image()), \emr()->useFeature('upscale') is true (the
-	 * `emr/feature/upscale` filter, and the user is not author restricted),
-	 * the metadata width, when known, is not above the largest value of
-	 * getUpscaleFactors() (1200 px; the height is not considered, and an
-	 * attachment without metadata passes), and the post MIME type contains
-	 * 'jpg', 'png' or 'jpeg' (substring match).
-	 *
-	 * @todo Unlike isBackgroundRemovable(), only a \WP_Post is accepted:
-	 *       `$post->ID` is read directly, so an attachment ID raises
-	 *       "Attempt to read property "ID" on int" and the width check runs
-	 *       against the global post instead. Suggested fix: resolve the
-	 *       argument with get_post() first.
-	 * @todo The width limit is exclusive (`>`), while views/prepare-upscale.php
-	 *       disables a factor when the width is at least its limit (`<=`), so
-	 *       an image exactly 1200 px wide gets the entry points but a screen
-	 *       with every factor disabled. Suggested fix: use the same comparison
-	 *       in both places.
-	 *
-	 * @param \WP_Post $post Attachment post.
-	 * @return bool
-	 */
-	public function isUpscalable($post)
-	{
-		  if (false === wp_attachment_is_image($post))
-				return false;
-
-			if (false === emr()->useFeature('upscale'))
-				return false;
-
-			$meta = wp_get_attachment_metadata($post->ID);
-			if (is_array($meta) && isset($meta['width']) && intval($meta['width']) > max($this->getUpscaleFactors()))
-				return false;
-
-			$extensions = array('jpg', 'png','jpeg');
-
-			$mime = get_post_mime_type($post);
-			foreach($extensions as $extension)
-			{
-				  if (strpos($mime, $extension) !== false )
-						return true;
-			}
-
-			return false;
-	}
-
-	/**
-	 * Tells whether the upscale operation applies to an attachment at all,
-	 * whatever its size: a JPEG or PNG image, with the `upscale` feature on
-	 * (which also excludes author-restricted users). isUpscalable() adds the
-	 * width limit; where both differ, the entry points show a greyed-out
-	 * Upscale button (the image is too large).
-	 *
-	 * @param \WP_Post|int $post Attachment post or ID.
-	 * @return bool
-	 */
-	public function supportsUpscale($post)
-	{
-		$post = get_post($post);
-		if (! $post || false === wp_attachment_is_image($post) || false === emr()->useFeature('upscale')) {
-			return false;
-		}
-		$mime = (string) get_post_mime_type($post);
-		foreach (array('jpg', 'png', 'jpeg') as $extension) {
-			if (false !== strpos($mime, $extension)) {
-				return true;
-			}
-		}
-		return false;
-	}
-
-	/**
-	 * The largest upscale factor an attachment's width allows, 0 when none.
-	 *
-	 * A factor fits when the width is below its limit in getUpscaleFactors(),
-	 * the same comparison as the factor choice of views/prepare-upscale.php.
-	 * An attachment without a known width gets the largest factor.
-	 *
-	 * @param \WP_Post|int $post Attachment post or ID.
-	 * @return int 0, 2, 3 or 4.
-	 */
-	public function getMaxUpscaleFactor($post)
-	{
-		$post  = get_post($post);
-		$meta  = $post ? wp_get_attachment_metadata($post->ID) : false;
-		$width = (is_array($meta) && isset($meta['width'])) ? (int) $meta['width'] : 0;
-		$max   = 0;
-		foreach ($this->getUpscaleFactors() as $factor => $limit) {
-			if (0 === $width || $width < $limit) {
-				$max = max($max, (int) $factor);
-			}
-		}
-		return $max;
-	}
-
-	/**
-	 * The arguments of getOperationButton() for one operation on an
-	 * attachment: the same title, text, icon and nonced link wherever EMR
-	 * shows the operation (the single screens, the media modal fields and the
-	 * Edit Media "Replace Media" box). The callers decide whether to show it
-	 * (isBackgroundRemovable(), supportsUpscale(), the author restriction).
-	 *
-	 * Upscale links only while getMaxUpscaleFactor() is above 0; otherwise its
-	 * `url` is null (a greyed-out tile) and the text says the image is already
-	 * large enough.
-	 *
-	 * @param string        $operation replace, background or upscale.
-	 * @param \WP_Post|int  $post      Attachment post or ID.
-	 * @return array Arguments for getOperationButton().
-	 */
-	public function getOperationButtonArgs($operation, $post)
-	{
-		$post = get_post($post);
-		$id   = $post ? (int) $post->ID : 0;
-		$base = add_query_arg(array(
+		$url = add_query_arg(array(
 			'page'          => 'enable-media-replace/enable-media-replace.php',
-			'attachment_id' => $id,
+			'action'        => 'media_replace',
+			'attachment_id' => (int) $post->ID,
 		), admin_url('upload.php'));
+		$url = wp_nonce_url($url, 'media_replace');
+		$icon = plugins_url('img/icons/icon-media-replace.svg', EMR_ROOT_FILE);
 
-		switch ($operation) {
-			case 'background':
-				return array(
-					'id'    => 'background',
-					'url'   => wp_nonce_url(add_query_arg('action', 'emr_prepare_remove', $base), 'emr_prepare_remove'),
-					'icon'  => 'icon-background-removal.svg',
-					'title' => __('Remove background', 'enable-media-replace'),
-					'text'  => __('Make this image transparent or a solid color, with AI', 'enable-media-replace'),
-				);
-			case 'upscale':
-				$max = $this->getMaxUpscaleFactor($post);
-				return array(
-					'id'      => 'upscale',
-					'url'     => ($max > 0) ? wp_nonce_url(add_query_arg('action', 'emr_prepare_upscale', $base), 'emr_prepare_upscale') : null,
-					'icon'    => 'icon-image-upscale.svg',
-					'title'   => __('Upscale image', 'enable-media-replace'),
-					/* translators: %d: the largest upscale factor for this image. */
-					'text'    => ($max > 0) ? sprintf(__('Enlarge this image up to %d× with AI', 'enable-media-replace'), $max) : __('This image is already large enough', 'enable-media-replace'),
-					'new'     => true,
-					'tooltip' => __('This image is too large to be upscaled.', 'enable-media-replace'),
-				);
-			default:
-				return array(
-					'id'    => 'replace',
-					'url'   => wp_nonce_url(add_query_arg('action', 'media_replace', $base), 'media_replace'),
-					'icon'  => 'icon-media-replace.svg',
-					'title' => __('Replace media', 'enable-media-replace'),
-					'text'  => __('Upload another file in place of this one', 'enable-media-replace'),
-				);
-		}
-	}
-
-	/**
-	 * HTML of one operation button: the SVG tile of the single screens
-	 * (views/operation-buttons.php) and the media modal fields
-	 * (EnableMediaReplacePlugin::attachment_editor()). Styles:
-	 * scss/_operation-buttons.scss.
-	 *
-	 * @param array $args {
-	 *     @type string      $id       replace, background or upscale (class suffix).
-	 *     @type string|null $url      Link target; null renders a greyed-out, inactive tile.
-	 *     @type string      $icon     File name under img/icons/.
-	 *     @type string      $title    Bold first line.
-	 *     @type string      $text     Second line.
-	 *     @type bool        $new      Adds SPIO's NEW! badge (img/icons/new.svg).
-	 *     @type string      $tooltip  Hover text of an inactive tile.
-	 * }
-	 * @return string Escaped HTML.
-	 */
-	public function getOperationButton($args)
-	{
-		$args = wp_parse_args($args, array('id' => '', 'url' => null, 'icon' => '', 'title' => '', 'text' => '', 'new' => false, 'tooltip' => ''));
-
-		$inner = '<img class="emr-operation-icon" src="' . esc_url(plugins_url('img/icons/' . $args['icon'], EMR_ROOT_FILE)) . '" width="48" height="48" alt="">'
+		return '<a class="emr-operation emr-operation-replace" href="' . esc_url($url) . '">'
+			. '<img class="emr-operation-icon" src="' . esc_url($icon) . '" width="48" height="48" alt="">'
 			. '<span class="emr-operation-label">'
-			. '<span class="emr-operation-title">' . esc_html($args['title']) . '</span>'
-			. '<span class="emr-operation-text">' . esc_html($args['text']) . '</span>'
-			. '</span>';
-		if ($args['new']) {
-			$inner .= '<img class="emr-operation-new" src="' . esc_url(plugins_url('img/icons/new.svg', EMR_ROOT_FILE)) . '" width="58" height="27" alt="' . esc_attr__('New', 'enable-media-replace') . '">';
-		}
-
-		$class = 'emr-operation emr-operation-' . sanitize_html_class($args['id']);
-		if (is_null($args['url'])) {
-			$title = ('' !== $args['tooltip']) ? ' title="' . esc_attr($args['tooltip']) . '"' : '';
-			return '<span class="' . esc_attr($class . ' is-disabled') . '" aria-disabled="true"' . $title . '>' . $inner . '</span>';
-		}
-		return '<a class="' . esc_attr($class) . '" href="' . esc_url($args['url']) . '">' . $inner . '</a>';
-	}
-
-	/**
-	 * The "Buy Unlimited AI credits" button of ShortPixel Image Optimizer's bulk
-	 * summary, reused everywhere EMR suggests Unlimited AI: the same label, the
-	 * ShortPixel icon (img/icons/shortpixel.svg) and the `button button-primary
-	 * unlimited` classes (styles: scss/_shortpixel-account.scss). Links to
-	 * ApiKeyManager::UPGRADE_AI_URL in a new tab.
-	 *
-	 * @return string Escaped HTML.
-	 */
-	public function getUpgradeAiButton()
-	{
-		return '<a class="button button-primary unlimited emr-ai-upgrade" href="' . esc_url(ApiKeyManager::UPGRADE_AI_URL) . '" target="_blank" rel="noopener">'
-			. '<img class="icon" src="' . esc_url(plugins_url('img/icons/shortpixel.svg', EMR_ROOT_FILE)) . '" width="30" height="30" alt="">'
-			. '<span>' . esc_html__('Buy Unlimited AI credits', 'enable-media-replace') . '</span>'
-			. '</a>';
-	}
-
-	/**
-	 * Returns the "Removing background…" overlay with its CSS spinner.
-	 *
-	 * @return string HTML.
-	 */
-	private function getBgremoveUI()
-	{
-		$output = '<div class="overlay" id="overlay">
-										<div class="lds-spinner"><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div></div>';
-
-		$output .=	'<h3>'  .  esc_html__('Removing background…', 'enable-media-replace') . '</h3>';
-		$output .= '</div>';
-
-		return $output;
-	}
-
-	/**
-	 * Returns the "Upscaling image…" overlay with its CSS spinner.
-	 *
-	 * @return string HTML.
-	 */
-	private function getUpscaleUI()
-	{
-		$output = '<div class="overlay" id="overlay">
-										<div class="lds-spinner"><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div></div>';
-
-		$output .=	'<h3>'  .  esc_html__('Upscaling image…', 'enable-media-replace') . '</h3>';
-		$output .= '</div>';
-
-		return $output;
+			. '<span class="emr-operation-title">' . esc_html__('Replace media', 'enable-media-replace') . '</span>'
+			. '<span class="emr-operation-text">' . esc_html__('Upload another file in place of this one', 'enable-media-replace') . '</span>'
+			. '</span></a>';
 	}
 
   /**
@@ -1117,49 +739,5 @@ class UIHelper
       else
         return false;
   }
-
-	/**
-	 * Queues the persistent Bulk Enhance announcement, for administrators only.
-	 *
-	 * Called by EnableMediaReplacePlugin::route() on every EMR screen load.
-	 * Only users with `manage_options` can open the Bulk Enhance page, so
-	 * nobody else is told about it. Removes the former "New beta feature"
-	 * notice (NOTICE_NEW_FEATURE) from the store when it is still there, so
-	 * the two never show together, then adds a dismissible normal notice and
-	 * makes it persistent under NOTICE_BULK_ENHANCE with a suppress period of
-	 * two years; while the id already exists the new copy is dropped. The
-	 * notice store is the `EnableMediaReplace-notices` option, which
-	 * deactivation clears. The notices module prints the message HTML as is;
-	 * everything in it is EMR's own text, escaped here, and the operation
-	 * icons of img/icons/ (styles: css/notices.css, enqueued by
-	 * EnableMediaReplacePlugin::admin_scripts() on the notice screens).
-	 *
-	 * @return void
-	 */
-	public function featureNotice()
-	{
-		if (! current_user_can('manage_options')) {
-			return;
-		}
-		$notices = Notices::getInstance();
-		if (false !== $notices->getNoticeByID(self::NOTICE_NEW_FEATURE)) {
-			Notices::removeNoticeByID(self::NOTICE_NEW_FEATURE);
-		}
-
-		$icon = function ($file) {
-			return '<img class="emr-notice-op-icon" src="' . esc_url(plugins_url('img/icons/' . $file, EMR_ROOT_FILE)) . '" width="28" height="28" alt="">';
-		};
-		$message  = '<h3>' . esc_html__('New: Bulk Enhance', 'enable-media-replace') . '</h3>';
-		$message .= '<p>' . esc_html__('Enable Media Replace can now process many images at once, from Media > Bulk Enhance:', 'enable-media-replace') . '</p>';
-		$message .= '<p class="emr-notice-ops">'
-			. '<span class="emr-notice-op">' . $icon('icon-background-removal.svg') . esc_html__('Remove the background of all your WooCommerce product images', 'enable-media-replace') . '</span>'
-			. '<span class="emr-notice-op">' . $icon('icon-image-upscale.svg') . esc_html__('Upscale the small images of your Media Library', 'enable-media-replace') . '</span>'
-			. '</p>';
-		$message .= '<p class="emr-notice-action"><span>' . esc_html__('The originals are backed up first, so you can restore them anytime. Bulk Enhance needs a ShortPixel API key on an Unlimited plan.', 'enable-media-replace')
-			. '</span> <a class="button button-primary emr-notice-open" href="' . esc_url(admin_url('upload.php?page=' . \EnableMediaReplace\EnableMediaReplacePlugin::BULK_PAGE_SLUG)) . '">' . esc_html__('Open Bulk Enhance', 'enable-media-replace') . '</a></p>';
-
-		$notice = Notices::addNormal($message, true);
-		Notices::makePersistent($notice, self::NOTICE_BULK_ENHANCE, 2 * YEAR_IN_SECONDS);
-	}
 
 } // class

@@ -110,7 +110,7 @@ class UploadViewController extends \EnableMediaReplace\ViewController
 		$params = $this->getPost();
 
 		// UploadController here / replacerController here with save Settings as well? s
-		$this->setView($post_id, $params); // set variables needed for view.
+		$this->setView($post_id); // set variables needed for view.
 
 		$replaceController = new ReplaceController($post_id);
 		$check = $replaceController->setupParams($params);
@@ -136,7 +136,6 @@ class UploadViewController extends \EnableMediaReplace\ViewController
 	 * - `replace_type`: sanitized text, false when absent; forced to 'replace' when the user
 	 *   is author restricted (UIHelper::is_author_restricted(), no `edit_others_posts`).
 	 * - `timestamp_replace`: int, default TIME_UPDATEMODIFIED.
-	 * - `remove_after_progress`: presence flag, sends the user to remove-background after.
 	 * - `new_location`: presence flag, passed through `emr/replace/file_is_movable`
 	 *   (WP Offload Media turns it off for offloaded files).
 	 * - `location_dir`: sanitized text or null.
@@ -163,7 +162,6 @@ class UploadViewController extends \EnableMediaReplace\ViewController
 	 *     @type bool        $new_location      Whether to move the file.
 	 *     @type string|null $location_dir      New directory relative to uploads.
 	 *     @type bool        $is_custom_date    True for TIME_CUSTOM.
-	 *     @type bool        $remove_background Redirect to remove-background on success.
 	 *     @type string      $uploadFile        Temporary upload path.
 	 *     @type string      $new_filename      Original upload file name.
 	 * }
@@ -182,7 +180,6 @@ class UploadViewController extends \EnableMediaReplace\ViewController
 		}
 
 		$timestamp_replace = isset($_POST['timestamp_replace']) ? intval($_POST['timestamp_replace']) : ReplaceController::TIME_UPDATEMODIFIED;
-		$remove_background = (isset($_POST['remove_after_progress'])) ? true : false;
 
 		$do_new_location  = isset($_POST['new_location']) ? true : false;
 		$do_new_location = apply_filters('emr/replace/file_is_movable', $do_new_location, $ID);
@@ -221,7 +218,6 @@ class UploadViewController extends \EnableMediaReplace\ViewController
 			'new_location' => $do_new_location,
 			'location_dir' => $new_location_dir,
 			'is_custom_date' => $is_custom_date,
-			'remove_background' => $remove_background,
 			'uploadFile' => $uploadFile,
 			'new_filename' => $new_filename,
 		);
@@ -232,23 +228,17 @@ class UploadViewController extends \EnableMediaReplace\ViewController
 	 * Sets the view data used by the success and error screens.
 	 *
 	 * Sets `post_id`, `postUrl` (success redirect) and `emrUrl` (back to the replace screen).
-	 * When `$params['remove_background']` is true, `postUrl` goes to the remove-background
-	 * screen instead.
 	 *
 	 * @param int|null $post_id Attachment ID.
 	 * @param array    $params  Parameters from getPost(); may be empty.
 	 * @return void
 	 */
-	protected function setView($post_id, $params = array())
+	protected function setView($post_id)
 	{
 		$uiHelper = \emr()->uiHelper();
 		$this->view->post_id = $post_id;
 		$this->view->postUrl = $uiHelper->getSuccesRedirect($post_id);
 		$this->view->emrUrl = $uiHelper->getFailedRedirect($post_id);
-
-		if (isset($params['remove_background']) && true === $params['remove_background']) {
-			$this->view->postUrl = $uiHelper->getBackgroundRemoveRedirect($post_id);
-		}
 	}
 
 
@@ -258,7 +248,7 @@ class UploadViewController extends \EnableMediaReplace\ViewController
 	 * Called only after a successful run(), so failed submissions do not become defaults.
 	 * Writes `replace_type`, `timestamp_replace`, `new_location`, `new_location_dir` and,
 	 * for a custom date, `custom_date` into the `enable_media_replace` option (not
-	 * autoloaded), keeping the other keys (such as the remove-background settings).
+	 * autoloaded), keeping any other keys.
 	 *
 	 * @param array $params Parameters from getPost().
 	 * @return void

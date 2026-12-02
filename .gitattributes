@@ -1,0 +1,21 @@
+# Generated upstream modules that are no longer used by the plugin.
+/build/shortpixel/promo-banner export-ignore
+/build/shortpixel/shortq export-ignore
+
+# Source, development and test files outside the installable plugin.
+/.docker export-ignore
+/.gitattributes export-ignore
+/.github export-ignore
+/.gitignore export-ignore
+/AGENTS.md export-ignore
+/CLAUDE.md export-ignore
+/README.md export-ignore
+/TESTING.md export-ignore
+/bin export-ignore
+/composer*.json export-ignore
+/composer.tests.lock export-ignore
+/docker-compose.*.yml export-ignore
+/docs export-ignore
+/phpunit*.xml* export-ignore
+/scss export-ignore
+/tests export-ignore

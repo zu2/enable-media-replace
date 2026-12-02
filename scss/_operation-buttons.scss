@@ -55,33 +55,4 @@
 		font-size: 12px;
 		color: $emr-text-muted;
 	}
-
-	// SPIO's "NEW!" starburst, on the corner of the upscale button.
-	.emr-operation-new {
-		position: absolute;
-		top: -14px;
-		inset-inline-end: -12px;
-		width: 58px;
-		height: auto;
-		pointer-events: none;
-	}
-}
-
-// An operation that does not apply (Upscale on an image that is already too large).
-.emr-operation.is-disabled {
-	cursor: not-allowed;
-	background: $color-brokenwhite;
-	border-color: $color-grey;
-	box-shadow: none;
-
-	.emr-operation-icon,
-	.emr-operation-new { filter: grayscale(1); opacity: .55; }
-	.emr-operation-title,
-	.emr-operation-text { color: #8c8f94; }
-
-	&:hover,
-	&:focus {
-		border-color: $color-grey;
-		box-shadow: none;
-	}
 }

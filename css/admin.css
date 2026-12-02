@@ -1049,13 +1049,6 @@
   margin: 18px 0 18px;
   color: #1d2327;
 }
-.emr_upload_form form {
-  display: flex;
-  gap: 20px;
-}
-.emr_upload_form form .upsell-wrapper {
-  margin-left: 10px;
-}
 .emr_upload_form .editor-wrapper {
   width: 100%;
 }
@@ -1332,95 +1325,6 @@
   padding-left: 20px;
   padding-right: 20px;
 }
-.emr_upload_form .shortpixel.notice {
-  padding: 12px;
-}
-.emr_upload_form .shortpixel-offer {
-  background: #fff;
-  width: 250px;
-  min-height: 270px;
-  border: 1px solid #e6e7e9;
-  border-radius: 10px;
-  box-shadow: 0 1px 3px rgba(16, 24, 40, 0.06), 0 1px 2px rgba(16, 24, 40, 0.04);
-  overflow: hidden;
-  padding: 10px;
-  margin-bottom: 10px;
-  float: right;
-  clear: both;
-  background-color: #fff;
-}
-.emr_upload_form .shortpixel-offer.fp {
-  background-color: #fff;
-}
-.emr_upload_form .shortpixel-offer h3 {
-  color: #00d0e5;
-  font-size: 18px;
-  text-align: center;
-  margin: 0;
-  line-height: 1.3em;
-}
-.emr_upload_form .shortpixel-offer h4 {
-  font-size: 16px;
-  text-align: center;
-}
-.emr_upload_form .shortpixel-offer .red {
-  color: #ff0000;
-}
-.emr_upload_form .shortpixel-offer .cyan {
-  color: #116C7E;
-}
-.emr_upload_form .shortpixel-offer .grey {
-  color: grey;
-}
-.emr_upload_form .shortpixel-offer .ucase {
-  text-transform: uppercase;
-}
-.emr_upload_form .shortpixel-offer a {
-  text-decoration: none;
-}
-.emr_upload_form .shortpixel-offer.fp .cyan {
-  color: #00d0e5;
-}
-.emr_upload_form .shortpixel-offer .button-wrapper {
-  text-align: center;
-  margin-top: 35px;
-}
-.emr_upload_form .shortpixel-offer .button-wrapper a {
-  background-color: #ff0000;
-  color: #fff;
-  display: inline-block;
-  padding: 8px;
-  text-decoration: none;
-  font-weight: 700;
-  font-size: 20px;
-  text-transform: uppercase;
-  border: 0;
-  border-radius: 6px;
-}
-.emr_upload_form .shortpixel-offer .hidden {
-  display: none !important;
-}
-.emr_upload_form .shortpixel-offer .img-wrapper {
-  text-align: center;
-  margin: 10px 0 20px 0;
-}
-.emr_upload_form .shortpixel-offer .img-wrapper img {
-  max-width: 140px;
-  max-height: 140px;
-  margin: 0;
-}
-.emr_upload_form .shortpixel-offer.envira-shortpixel-install {
-  background: #fff;
-}
-.emr_upload_form .shortpixel-offer.theme-offer {
-  background: #fff;
-}
-.emr_upload_form .shortpixel-offer.theme-offer img {
-  max-width: 100%;
-}
-.emr_upload_form .shortpixel-offer.theme-offer .button-wrapper {
-  margin-top: 20px;
-}
 .emr_upload_form .button,
 .emr_upload_form .button-primary,
 .emr_upload_form input[type=submit].button,
@@ -1488,11 +1392,6 @@
   }
   .emr_upload_form .option-flex-wrapper .options.wrapper {
     margin-left: 0;
-  }
-}
-@media (max-width: 960px) {
-  .emr_upload_form .upsell-wrapper {
-    display: none;
   }
 }
 @media (max-width: 450px) {

@@ -1,16 +1,15 @@
 'use strict';
 
 /*
- * Enable Media Replace: hover magnifier for the preview panes of the replace,
- * remove background and upscale screens.
+ * Enable Media Replace: hover magnifier in the replacement screen.
  *
  * A round lens follows the pointer over an image in `.image_previews
  * .image_placeholder.is_image` and shows that spot of the full-size file
  * (`data-zoom-src` from UIHelper::getPreviewImage(), else the image's own
- * source: the API result, or the upload preview) at its own pixels, and at
+ * source, including the upload preview) at its own pixels, and at
  * least MIN_ZOOM times the shown size. The lens has a checkerboard behind
  * the image, so transparent parts stay visible. Mouse only; the listeners
- * are delegated, so images added later (a preview result) work too.
+ * are delegated, so the upload preview works too.
  *
  * The lens element and its position are set here at runtime; its look is
  * `.emr-magnifier` in scss/single.scss.

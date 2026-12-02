@@ -1,7 +1,7 @@
 === Enable Media Replace ===
 Contributors: ShortPixel
 Donate link: https://www.paypal.me/resizeImage
-Tags: replace image, replace media, remove background, upscale image, change media
+Tags: replace image, replace media, change media
 Requires at least: 5.9
 Tested up to: 7.1
 Requires PHP: 7.4
@@ -9,20 +9,11 @@ Stable tag: 5.0.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
-Replace any image or file in the Media Library by uploading a new one. Remove backgrounds and upscale images with AI, one by one or in bulk.
+Replace any image or file in the Media Library by uploading a new one.
 
 == Description ==
 
-**A free, lightweight and easy to use plugin that lets you replace an image or file in your Media Library by uploading a new file in its place. No more deleting, renaming and re-uploading files! It also removes image backgrounds and upscales small images with AI, one image at a time or in bulk.
-Supported by the friendly team that created <a href="https://wordpress.org/plugins/shortpixel-image-optimiser/" target="_blank">ShortPixel</a> :)**
-
-### 🆕 New! Bulk Enhance, AI image upscale and transparent PNG ###
-
-* Bulk Enhance - A new page under Media > Bulk Enhance processes many images in one run: remove the background of all your WooCommerce product images, or upscale the small images of your Media Library.
-* AI image upscale - Enlarge a small image 2×, 3× or 4× with AI upscaling, with a preview before you replace it.
-* Transparent PNG - When you remove a background you can now get a PNG with a transparent background, also from a JPG image. The links to the image on your site are updated.
-* Backups and restore - Bulk Enhance backs up every original first, so you can restore a whole run anytime.
-* Runs in the background - A started bulk keeps going after you close the page.
+**A free, lightweight and easy to use plugin that lets you replace an image or file in your Media Library by uploading a new file in its place. No more deleting, renaming and re-uploading files!**
 
 #### A real timesaver
 
@@ -41,41 +32,6 @@ Replacing media can be done in two ways:
 
 The links are also updated in the content saved by page builders such as Elementor, Bricks, Breakdance, Beaver Builder and WPBakery, and the cache of the most popular caching plugins is cleared after a replacement. The plugin is compatible with <a href="https://wordpress.org/plugins/amazon-s3-and-cloudfront/" target="_blank">WP Offload Media</a> and offers a preview of the replaced image.
 
-#### Remove the background of any image
-
-Similar to replacing media, you can remove the background of the images from the Media Library. The image is sent to ShortPixel's API, the background is removed and the result is shown in a preview. If everything looks good, replace the image with the one that has the background removed. You can choose between:
-
-* a transparent background for PNG images (JPG images cannot be transparent, so they get a white one);
-* a solid background in the color and opacity of your choice;
-* a transparent PNG, also for JPG images: the image is converted to PNG and the links to it on your site are updated.
-
-#### Upscale small images with AI
-
-Enlarge an image 2×, 3× or 4× with AI upscaling, right from the Media Library. Pick the factor, check the preview, and replace the image with the upscaled version. Images up to 1200 pixels wide can be upscaled.
-
-#### Bulk Enhance: many images in one run
-
-The Media > Bulk Enhance page runs one of two operations over many images:
-
-* Bulk background removal - Removes the background from all images of your WooCommerce products: featured image, gallery and variations.
-* Bulk image upscale - Makes the small JPG and PNG images of your Media Library larger. You choose the width below which images are upscaled (1200 pixels by default), and each image is enlarged as far as its size allows, up to 4×.
-
-The originals are copied to a backup folder first, so you can restore them anytime from the same page. The bulk is fastest with the page open, and it can keep going in the background after you close it. When it is done, a filter in the Media Library shows the images that were processed.
-
-Bulk Enhance needs a ShortPixel API key on an Unlimited plan.
-
-#### How much does it cost?
-
-Replacing media is free, with no limits.
-
-Background removal and image upscale are done by ShortPixel's AI and use 8 AI credits per image:
-
-* The Free plan includes 10 background removals and image upscales, with no API key needed.
-* For more, add an API key from a <a href="https://shortpixel.com/pricing?utm_source=wp-repository&utm_medium=referral" target="_blank">ShortPixel Unlimited plan</a>: it comes with monthly AI credits and unlocks Bulk Enhance.
-* The ShortPixel Unlimited AI plan has no limit on AI credits.
-
-The API key is added on the remove background, upscale or Bulk Enhance screen, where you can also see how many AI credits are left this month.
-
 #### Show file modification time
 
 There is a shortcode that takes the file modification date and displays it in a post or on a page. The code is:
@@ -84,26 +40,6 @@ There is a shortcode that takes the file modification date and displays it in a 
 So `[file_modified id=870]` would show the last time the file with ID 870 was updated on your site. To get the ID for a file, check the URL when editing a file in the Media Library: it is the number after `post=`.
 
 If you want more control over the format in which the time is shown, you can use the format option. So `[file_modified id=870 format=Y-m-d]` would show the date the file was modified but not the time. The format string uses [the standard PHP date() formatting tags](http://php.net/manual/en/function.date.php).
-
-**Other plugins by [ShortPixel](https://shortpixel.com):**
-
-* [FastPixel Caching](https://wordpress.org/plugins/fastpixel-website-accelerator/) - WP Optimization made easy
-* [ShortPixel Image Optimizer](https://wordpress.org/plugins/shortpixel-image-optimiser/) - Image optimization & compression for all the images on your website, including WebP & AVIF delivery
-* [ShortPixel Adaptive Images](https://wordpress.org/plugins/shortpixel-adaptive-images/) - On-the-fly image optimization & CDN delivery
-* [Resize Image After Upload](https://wordpress.org/plugins/resize-image-after-upload/) - Automatically resize each uploaded image
-* [reGenerate Thumbnails Advanced](https://wordpress.org/plugins/regenerate-thumbnails-advanced/) - Easily regenerate thumbnails
-* [WP SVG Images](https://wordpress.org/plugins/wp-svg-images/) - Secure upload of SVG files to Media Library
-
-**Get in touch!**
-
-* Email <a href="https://shortpixel.com/contact" target="_blank">https://shortpixel.com/contact</a>
-* Twitter <a href="https://twitter.com/shortpixel" target="_blank">https://twitter.com/shortpixel</a>
-* Facebook <a href="https://www.facebook.com/ShortPixel" target="_blank">https://www.facebook.com/ShortPixel</a>
-* LinkedIn <a href="https://www.linkedin.com/company/shortpixel" target="_blank">https://www.linkedin.com/company/shortpixel</a>
-
-**Contribute**
-
-Want to help us improve the plugin? Feel free to submit pull requests via <a href="https://github.com/short-pixel-optimizer/enable-media-replace" target="_blank">GitHub</a>. Do you have suggestions? Contact ShortPixel <a href="https://shortpixel.com/contact" target="_blank">here</a>.
 
 == Installation ==
 
@@ -117,11 +53,11 @@ Quick and easy installation:
 
 = What does this plugin actually do? =
 
-This plugin makes it easy to update/replace files that have been uploaded to the WordPress Media Library. It can also remove the background of an image and upscale small images with AI, one image at a time or in bulk.
+This plugin makes it easy to update/replace files that have been uploaded to the WordPress Media Library.
 
 = How does it work? =
 
-A "Replace media" option is available in the Media Library list, in the Edit Media view and in the media modal. This is where you can upload a new file to replace the old one. For images, the "Remove background" and "Upscale image" options are next to it.
+A "Replace media" option is available in the Media Library list, in the Edit Media view and in the media modal. This is where you can upload a new file to replace the old one.
 
 = I replaced a file, but it didn't change! =
 
@@ -133,33 +69,11 @@ Second, if the file really looks unchanged, make sure WordPress has write permis
 
 = Is the plugin free? =
 
-Replacing media is free, with no limits. Background removal and image upscale use ShortPixel's AI: the Free plan includes 10 images, and an API key from a ShortPixel Unlimited plan gives you monthly AI credits. The Unlimited AI plan has no limit.
+Replacing media is free, with no limits.
 
-= Do I need an API key? =
+= Who can replace media? =
 
-Not for replacing media, and not for the first 10 background removals and image upscales. You need a ShortPixel API key on an Unlimited plan to go beyond the Free plan and to use Bulk Enhance.
-
-= What is an AI credit? =
-
-One background removal or one image upscale uses 8 AI credits. The remove background, upscale and Bulk Enhance screens show how many AI credits your API key has left this month.
-
-= Which images does Bulk Enhance process? =
-
-The bulk background removal processes the images of your WooCommerce products (featured image, gallery and variations), so it needs WooCommerce. The bulk image upscale processes the JPG and PNG images of the Media Library that are narrower than the width you set. Images that a previous bulk already processed are skipped.
-
-= Can I undo a bulk? =
-
-Yes. Bulk Enhance copies every original to the `EMR_Backups` folder inside your uploads folder before it replaces it. The Bulk Enhance page has a restore option for each operation, which puts the originals back and removes the backups.
-
-= Who can use these features? =
-
-Replacing a file is available to the users who can upload files. Renaming the file, changing its folder, removing a background and upscaling are limited to Editors and above. Bulk Enhance is for administrators.
-
-= Does the plugin use any external services? =
-
-Yes, for background removal and image upscale only. When you use one of these features (on a single image or in a bulk), the image and the options you chose are sent to the ShortPixel API (api.shortpixel.com), which sends the result back. If you added an API key, it is sent along and checked there, together with the address of your site. Nothing is sent when you only replace media. The plugin also asks api.shortpixel.com for news about the plugin, which you can switch off with the `emr/feature/remote_notice` filter.
-
-The service is provided by ShortPixel: <a href="https://shortpixel.com/tos" target="_blank">Terms of Service</a>, <a href="https://shortpixel.com/privacy" target="_blank">Privacy Policy</a>.
+Replacing a file is available to users who can upload files and edit the attachment. Renaming the file and changing its folder require permission to edit other users' posts.
 
 = Where do I report security bugs found in this plugin? =
 Please report security bugs found in the source code of the Enable Media Replace plugin through the [Patchstack Vulnerability Disclosure Program](https://patchstack.com/database/vdp/enable-media-replace). The Patchstack team will assist you with verification, CVE assignment, and notify the developers of this plugin.
@@ -167,18 +81,6 @@ Please report security bugs found in the source code of the Enable Media Replace
 == Actions and Filters for Developers ==
 
 Add these lines to your theme's functions.php file, or use a plugin like <a href="https://wordpress.org/plugins/code-snippets/" target="_blank">Code Snippets</a>.
-
-To switch off the background removal feature:
-
-```add_filter( 'emr/feature/background', '__return_false' );```
-
-To switch off the image upscale feature:
-
-```add_filter( 'emr/feature/upscale', '__return_false' );```
-
-To switch off the remote notification system:
-
-```add_filter( 'emr/feature/remote_notice', '__return_false' );```
 
 To shorten the wait time before redirecting to the media editing screen, specify the wait time in seconds (0 means that redirection is immediate, but may cause problems in certain configurations):
 
@@ -199,21 +101,6 @@ To set "Replace the file, use the new file name, and update all links" as the de
 To skip the database search and replace after a replacement:
 
 ```add_filter( 'emr/replace/doreplace', '__return_false' );```
-
-To change the default width below which the bulk upscales images (in pixels):
-
-```add_filter( 'emr/bulk/upscale/threshold', function() { return 800; } );```
-
-== Screenshots ==
-
-1. The replace screen: the current file, the new file and the replacement options.
-2. The Replace media, Remove background and Upscale image buttons in the Edit Media view.
-3. The remove background screen, with the transparent, transparent PNG and solid background options.
-4. The upscale screen, with a 4× preview next to the current image.
-5. Bulk Enhance: remove the background of your WooCommerce product images or upscale the small images of your Media Library.
-6. Bulk Enhance: choosing the operation and its options.
-7. Bulk Enhance: the progress of a run, with the original and the result of the latest image.
-8. The Media Library filtered on the images a bulk upscaled.
 
 == Changelog ==
 

@@ -22,11 +22,10 @@
  * - defines EMR_VERSION, EMR_ROOT_FILE and EMR_CAPABILITY (see below);
  * - requires the generated autoloader of the bundled ShortPixel modules
  *   (build/shortpixel/autoload.php: replacer, filesystem, log, notices);
- * - requires every class file under classes/ explicitly, because classes/ has
- *   no autoloader of its own;
+ * - requires the plugin classes explicitly;
  * - defines and calls emr(), which creates the EnableMediaReplacePlugin
- *   singleton; its constructor hooks `init` and `admin_init`, where the
- *   shortcode, the admin UI and the AJAX endpoints are registered;
+ *   singleton; its constructor hooks `init` to register the shortcode
+ *   and the admin UI;
  * - registers the deactivation and uninstall callbacks on InstallHelper.
  *
  * @author      ShortPixel  <https://shortpixel.com>
@@ -88,52 +87,30 @@ $plugin_path = plugin_dir_path( EMR_ROOT_FILE );
 
 require_once( $plugin_path . 'build/shortpixel/autoload.php' );
 
-// PSR-4 autoloader for the plugin's own classes (classes/plugin.json maps
-// the EnableMediaReplace namespace to classes/). Only files whose path
-// matches their class name are reachable this way: the new Bulk code. The
-// older files below keep their explicit require_once because their file
-// names do not match their class names.
-$emr_loader = new EnableMediaReplace\Build\PackageLoader();
-$emr_loader->setComposerFile( $plugin_path . 'classes/plugin.json' );
-$emr_loader->load( untrailingslashit( $plugin_path ) );
 require_once( $plugin_path . 'classes/compat.php' );
 //require_once( $plugin_path . 'classes/replacer.php' );
 require_once( $plugin_path . 'classes/uihelper.php' );
 require_once( $plugin_path . 'classes/Helper/envHelper.php' );
 
 require_once( $plugin_path . 'classes/cache.php' );
-require_once( $plugin_path . 'classes/api.php' );
-require_once( $plugin_path . 'classes/ApiKeyManager.php' );
-require_once( $plugin_path . 'classes/ajax.php' );
 require_once( $plugin_path . 'classes/emr-plugin.php' );
 require_once( $plugin_path . 'classes/installHelper.php' );
 
-// Legacy files: names do not match PSR-4, see the PackageLoader call above.
 require_once( $plugin_path . 'classes/Controller/ReplaceController.php');
-require_once( $plugin_path . 'classes/Controller/RemoteNoticeController.php');
 
 require_once( $plugin_path . 'classes/ViewController.php');
 require_once( $plugin_path . 'classes/ViewController/UploadViewController.php');
 require_once( $plugin_path . 'classes/ViewController/ReplaceViewController.php');
-require_once( $plugin_path . 'classes/ViewController/RemoveBackgroundViewController.php');
-require_once( $plugin_path . 'classes/ViewController/UpscaleViewController.php');
 
 require_once( $plugin_path . 'classes/externals.php' );
 require_once( $plugin_path . 'classes/external/elementor.php' );
 require_once( $plugin_path . 'classes/external/wpbakery.php' );
-require_once( $plugin_path . 'classes/external/upsell_installer.php' );
 require_once( $plugin_path . 'classes/external/siteorigin.php' );
 require_once( $plugin_path . 'classes/external/wp-offload.php' );
 
 
 /**
  * Global accessor for the plugin singleton.
- *
- * Called once at load time to create the instance (which hooks `init` and
- * `admin_init`), and from everywhere else as `\emr()` to reach the plugin's
- * helpers (uiHelper(), env(), filesystem(), checkImagePermission(),
- * useFeature()). Each call also re-applies the debug log path, see
- * EnableMediaReplacePlugin::get().
  *
  * @return \EnableMediaReplace\EnableMediaReplacePlugin The plugin instance.
  */
@@ -143,10 +120,7 @@ function emr()
 }
 emr(); // runtime.
 
-//register_uninstall_hook( __FILE__, '\EnableMediaReplace\emr_uninstall' );
 // Deactivation clears the stored notices; uninstall deletes the plugin options
-// (see InstallHelper). The uninstall callback name differs in case from the
-// declared method InstallHelper::unInstallPlugin(); PHP method names are
-// case-insensitive, so it resolves.
+// (see InstallHelper).
 register_deactivation_hook( __FILE__,  array('\EnableMediaReplace\InstallHelper','deactivatePlugin') );
 register_uninstall_hook(__FILE__,  array('\EnableMediaReplace\InstallHelper','uninstallPlugin') );

@@ -15,7 +15,7 @@
  *   - settings (array) `enable_media_replace` option merged with defaults:
  *     replace_type, timestamp_replace, custom_date, new_location, new_location_dir
  *   - is_author_restricted (bool) user lacks `edit_others_posts`; disables
- *     replace-and-search, remove background and upscale
+ *     replace-and-search
  *   - is_movable (bool) result of `emr/replace/file_is_movable`; false for offloaded files
  *   - custom_basedir (string) upload base directory with trailing slash
  * Globals/constants: FORCE_SSL_ADMIN (rewrites the form URL to https).
@@ -25,9 +25,6 @@
  * Nonce: action `media_replace_upload`, field `emr_nonce`. Inputs:
  * - ID (hidden) attachment id
  * - userfile (file input, rendered by UIHelper::getPreviewImage/getPreviewFile with `is_upload`)
- * - remove_after_progress (checkbox, only when background removal is possible and
- *   the user is not author restricted) value attachment id; after the replace the
- *   success screen redirects to the remove-background screen
  * - replace_type `replace` (keep file name) or `replace_and_search` (new name, update links)
  * - timestamp_replace 1 = current date (TIME_UPDATEALL), 2 = keep date
  *   (TIME_UPDATEMODIFIED), 3 = custom date (TIME_CUSTOM)
@@ -44,15 +41,9 @@
  * - action emr_after_search_type_options
  * - filter emr_enable_replace_and_search (default true; false disables "replace and search")
  * - action emr_after_replace_type_options (Externals prints conflict notices here)
- * - filter emr/upsell, inside the included upsell.php
  *
  * Scripts: js/emr_admin.js (`emr_options`: drag and drop, type and size
- * checks, datepicker, "Now"/"Original" date links), jquery-ui-datepicker,
- * js/upsell.js for the included views/upsell.php.
- * Header: the white `.emr-page-header` bar. Under the previews,
- * views/operation-buttons.php shows the Upscale image and Remove background
- * buttons (each only when possible and the user is not author restricted),
- * with the "remove the background after replacing" checkbox under them;
+ * checks, datepicker, "Now"/"Original" date links), jquery-ui-datepicker.
  * Cancel: the shared `data-action="history-back"` link (js/emr_admin.js calls
  * history.back(); the href, the Media Library, is the fallback without scripts).
  *
@@ -66,7 +57,6 @@ if (! defined('ABSPATH')) {
 
 //use \EnableMediaReplace\UIHelper;
 use EnableMediaReplace\ShortPixelLogger\ShortPixelLogger as Log;
-use EnableMediaReplace\Notices\NoticeController as Notices;
 use EnableMediaReplace\Controller\ReplaceController as ReplaceController;
 
 
@@ -101,7 +91,6 @@ $uiHelper = emr()->uiHelper();
 		<h1><?php esc_html_e('Enable Media Replace - Replace media', 'enable-media-replace'); ?></h1>
 	</header>
 	<hr class="wp-header-end">
-	<?php \emr()->promoBanner()->render(); // The Black Friday banner, when its campaign runs. ?>
 
 	<div class='emr_drop_area' id='emr-drop-area'><h3><?php _e('Drop file', 'enable-media-replace'); ?></h3></div>
 
@@ -166,16 +155,6 @@ $uiHelper = emr()->uiHelper();
               }
               ?>
       </div>
-      <?php
-      // Buttons to the other operations; the "remove the background after replacing" choice under them.
-      $emr_operation_current = 'replace';
-      $emr_operation_after   = '';
-      if ($uiHelper->isBackgroundRemovable($view->attachment) && false === $view->is_author_restricted) {
-          $emr_operation_after = '<p class="emr-operations-option"><input type="checkbox" id="remove_after_progress" name="remove_after_progress" value="' . esc_attr($attachment_id) . '">'
-              . ' <label for="remove_after_progress">' . esc_html__('Remove the background after replacing this image', 'enable-media-replace') . '</label></p>';
-      }
-      include __DIR__ . '/operation-buttons.php';
-      ?>
 </section>
 
 <div class='option-flex-wrapper'>
@@ -302,7 +281,6 @@ $uiHelper = emr()->uiHelper();
   </section>
 </div>
 
-	<?php include_once('upsell.php'); ?>
 
 
 

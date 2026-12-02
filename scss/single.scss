@@ -1,48 +1,8 @@
-// The single-item screens: replace (views/screen.php), remove background
-// (views/prepare-remove-background.php), upscale (views/prepare-upscale.php)
-// and the success screen. Compiled to css/single.css, enqueued by
-// EnableMediaReplacePlugin::route() on every action of the EMR page, after
-// css/admin.css and css/remove_background.css.
-//
-// SPIO's palette and header bar, the same collapsible account row as the
-// bulk page, the buttons to the other operations, the preview hint, the
-// checkerboard behind transparent previews and the magnifier lens.
-// Logical properties (inline-start / inline-end) keep it right in RTL.
-@use "sass:color";
+// The replacement and success screens. Compiled to css/single.css.
 @use 'emr-colors' as *;
 @use 'page-header';
-@use 'shortpixel-account';
-@use 'operation-buttons';
-@use 'option-new';
-
-// The buttons to the other operations (views/operation-buttons.php), under
-// the preview box: two columns like the previews, each button centred under
-// its pane; a single button centred under both. The tile itself is in
-// _operation-buttons.scss.
-.emr-operations {
-	margin-block: 20px 4px;
-
-	.emr-operations-buttons {
-		display: grid;
-		grid-template-columns: 1fr 1fr;
-		gap: 20px;
-		justify-items: center;
-
-		&.is-single { grid-template-columns: 1fr; }
-
-		@media (max-width: 720px) { grid-template-columns: 1fr; }
-	}
-
-	.emr-operations-option {
-		margin-block: 14px 0;
-		text-align: center;
-	}
-}
-
-// Previews: larger panes on the replace screen too (the remove background
-// and upscale screens size them in remove_background.scss).
 // !important: the panes carry an inline width / height from UIHelper.
-.emr_upload_form:not(#remove-background-form) .image_chooser .image_previews {
+.emr_upload_form .image_chooser .image_previews {
 	display: grid;
 	grid-template-columns: 1fr 1fr;
 	gap: 20px;
@@ -71,9 +31,8 @@
 	}
 }
 
-// Replace screen: the image size on the title line, next to "Current" /
-// "New", as on the upscale screen (remove_background.scss), not over the image.
-.emr_upload_form:not(#remove-background-form) .image_chooser .image_previews .image_placeholder.is_image {
+// Show the image size next to "Current" or "New".
+.emr_upload_form .image_chooser .image_previews .image_placeholder.is_image {
 	.upload-title {
 		width: auto;
 		left: auto;
@@ -101,32 +60,6 @@
 
 		&:empty { display: none; }
 	}
-}
-
-// Checkerboard behind the result on the remove background and upscale
-// screens: a transparent result must not look like a white one.
-#remove-background-form .image_previews .image_placeholder.is_image:last-child {
-	background-color: #fff;
-	background-image:
-		linear-gradient(45deg, #e6e7e9 25%, transparent 25%),
-		linear-gradient(-45deg, #e6e7e9 25%, transparent 25%),
-		linear-gradient(45deg, transparent 75%, #e6e7e9 75%),
-		linear-gradient(-45deg, transparent 75%, #e6e7e9 75%);
-	background-size: 20px 20px;
-	background-position: 0 0, 0 10px, 10px -10px, -10px 0;
-}
-
-// "Click Preview to see the result", in the empty result pane.
-.image_previews .emr-preview-hint {
-	position: absolute;
-	inset: 0;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	padding: 20px;
-	text-align: center;
-	font-size: 15px;
-	color: $emr-text-muted;
 }
 
 // Hover magnifier (js/emr-magnifier.js).
@@ -159,9 +92,6 @@
 		background-repeat: no-repeat;
 	}
 }
-
-// The account row on the single screens.
-.emr_upload_form .emr-sp-account { margin-block: 24px; }
 
 // Success screen.
 .emr-success-wrap .enable-media-replace.emr-screen {
