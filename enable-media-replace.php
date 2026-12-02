@@ -4,6 +4,7 @@
  * Plugin URI: https://shortpixel.com
  * Description: Enable replacing media files by uploading a new file in the "Edit Media" section of the WordPress Media Library.
  * Version: 5.0.0
+ * Update URI: false
  * Author: ShortPixel
  * Author URI: https://shortpixel.com
  * GitHub Plugin URI: https://github.com/short-pixel-optimizer/enable-media-replace
@@ -95,6 +96,7 @@ require_once( $plugin_path . 'classes/Helper/envHelper.php' );
 require_once( $plugin_path . 'classes/cache.php' );
 require_once( $plugin_path . 'classes/emr-plugin.php' );
 require_once( $plugin_path . 'classes/installHelper.php' );
+require_once( $plugin_path . 'classes/original-images.php' );
 
 require_once( $plugin_path . 'classes/Controller/ReplaceController.php');
 
@@ -119,6 +121,7 @@ function emr()
 	return EnableMediaReplace\EnableMediaReplacePlugin::get();
 }
 emr(); // runtime.
+EnableMediaReplace\OriginalImages::register();
 
 // Deactivation clears the stored notices; uninstall deletes the plugin options
 // (see InstallHelper).
